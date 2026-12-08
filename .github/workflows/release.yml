@@ -39,9 +39,9 @@ jobs:
           short = '构建已启动：DuoSchedule v' + version_name
           desp = (
             f'## DuoSchedule 构建开始\n\n'
-            f'- **版本：** {os.environ["VERSION_NAME"]}\n'
+            f'- **版本：** {os.environ[\"VERSION_NAME\"]}\n'
             f'- **提交：** {commit_msg}\n\n'
-            f'[查看构建详情]({os.environ["RUN_URL"]})'
+            f'[查看构建详情]({os.environ[\"RUN_URL\"]})'
           )
           data = {
             'title': ' '.join(title.split())[:100],
