@@ -52,7 +52,7 @@ jobs:
             json.dump(data, f, ensure_ascii=False)
           "
           curl -s -X POST "https://10589.max.ft07.com/v1/send" \
-            -H "Authorization: Bearer \${SERVERCHAN_SENDKEY}" \
+            -H "Authorization: Bearer ${SERVERCHAN_SENDKEY}" \
             -H "Content-Type: application/json" \
             -d @notify_start.json > /dev/null 2>&1 || true
 
@@ -490,7 +490,7 @@ jobs:
           "
 
           RESPONSE=$(curl -s -w "\n%{http_code}" -X POST "https://10589.max.ft07.com/v1/send" \
-            -H "Authorization: Bearer \${SERVERCHAN_SENDKEY}" \
+            -H "Authorization: Bearer ${SERVERCHAN_SENDKEY}" \
             -H "Content-Type: application/json" \
             -d @notify.json)
           HTTP_CODE=$(echo "$RESPONSE" | tail -1)
