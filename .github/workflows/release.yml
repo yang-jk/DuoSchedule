@@ -33,9 +33,10 @@ jobs:
           if [ -z "$SERVERCHAN_SENDKEY" ]; then exit 0; fi
           python3 -c "
           import json, os
-          title = f'DuoSchedule v{os.environ["VERSION_NAME"]} 开始构建'
-          commit_msg = os.environ.get("COMMIT_MSG", "")
-          short = f'构建已启动：DuoSchedule v{os.environ["VERSION_NAME"]}'
+          version_name = os.environ.get('VERSION_NAME', '未知')
+          title = 'DuoSchedule v' + version_name + ' 开始构建'
+          commit_msg = os.environ.get('COMMIT_MSG', '')
+          short = '构建已启动：DuoSchedule v' + version_name
           desp = (
             f'## DuoSchedule 构建开始\n\n'
             f'- **版本：** {os.environ["VERSION_NAME"]}\n'
