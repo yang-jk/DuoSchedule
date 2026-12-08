@@ -40,9 +40,9 @@ jobs:
           python3 -c "
           import json, os
           version_name = os.environ.get('VERSION_NAME', '未知')
-          title = 'DuoSchedule v' + version_name + ' 开始构建'
+          title = 'DuoSchedule 构建开始｜v' + version_name
           commit_msg = os.environ.get('COMMIT_MSG', '')
-          short = '构建已启动：DuoSchedule v' + version_name
+          short = '构建已启动｜DuoSchedule v' + version_name
           desp = (
             f'## DuoSchedule 构建开始\n\n'
             f'- **版本：** {os.environ[\"VERSION_NAME\"]}\n'
@@ -58,10 +58,22 @@ jobs:
           with open('notify_start.json', 'w', encoding='utf-8') as f:
             json.dump(data, f, ensure_ascii=False)
           "
-          curl -s -X POST "https://10589.max.ft07.com/v1/send" \
+          RESPONSE=$(curl -sS -w "\\n%{http_code}" -X POST "https://10589.max.ft07.com/v1/send" \
             -H "Authorization: Bearer ${SERVERCHAN_SENDKEY}" \
             -H "Content-Type: application/json" \
-            -d @notify_start.json > /dev/null 2>&1 || true
+            -d @notify_start.json) || {
+              echo "::warning::SCMax 构建开始通知请求失败"
+              exit 0
+            }
+          HTTP_CODE=$(echo "$RESPONSE" | tail -1)
+          BODY=$(echo "$RESPONSE" | sed '$d')
+          echo "[SCMax] 构建开始通知 HTTP $HTTP_CODE"
+          if [ "$HTTP_CODE" -lt 200 ] || [ "$HTTP_CODE" -ge 300 ]; then
+            echo "::warning::SCMax 构建开始通知失败：HTTP $HTTP_CODE"
+            echo "$BODY"
+          else
+            echo "[SCMax] 响应：$BODY"
+          fi
 
       - name: 检出代码
         id: checkout
