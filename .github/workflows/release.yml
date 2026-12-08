@@ -23,18 +23,27 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: 检出代码（用于构建开始通知）
+        id: checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
       - name: 提取版本信息（用于通知）
         id: version_early
         run: |
-          VERSION_NAME=$(grep 'versionName' app/build.gradle.kts 2>/dev/null | head -1 | sed 's/.*versionName[[:space:]]*=[[:space:]]*"\(.*\)".*/\1/' || echo "未知")
-          echo "version_name=${VERSION_NAME}" >> $GITHUB_OUTPUT
+          VERSION_NAME=$(sed -nE 's/.*versionName[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' app/build.gradle.kts | head -1)
+          if [ -z "$VERSION_NAME" ]; then VERSION_NAME="未知"; fi
+          echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          COMMIT_MSG=$(git log -1 --pretty=%s "$GITHUB_SHA")
+          echo "commit_msg=$COMMIT_MSG" >> "$GITHUB_OUTPUT"
 
       - name: 构建开始通知
         env:
           SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
           VERSION_NAME: ${{ steps.version_early.outputs.version_name }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          COMMIT_MSG: ${{ github.event.head_commit.message }}
+          COMMIT_MSG: ${{ steps.version_early.outputs.commit_msg }}
         run: |
           if [ -z "$SERVERCHAN_SENDKEY" ]; then exit 0; fi
           python3 -c "
@@ -74,12 +83,6 @@ jobs:
           else
             echo "[SCMax] 响应：$BODY"
           fi
-
-      - name: 检出代码
-        id: checkout
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - name: 配置 JDK 17
         id: setup_jdk
