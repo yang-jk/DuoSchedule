@@ -62,7 +62,7 @@ jobs:
             'title': ' '.join(title.split())[:100],
             'short': ' '.join(short.split())[:200],
             'desp': desp.encode('utf-8')[:32768].decode('utf-8', 'ignore'),
-            'tags': ['生产', 'DuoSchedule', '构建', '开始']
+            'tags': ['DuoSchedule']
           }
           with open('notify_start.json', 'w', encoding='utf-8') as f:
             json.dump(data, f, ensure_ascii=False)
@@ -505,7 +505,7 @@ jobs:
             'title': ' '.join(title.split())[:100],
             'short': ' '.join(short.split())[:200],
             'desp': desp.encode('utf-8')[:32768].decode('utf-8', 'ignore'),
-            'tags': ['生产', 'DuoSchedule', '发布', outcome_tag]
+            'tags': ['DuoSchedule']
           }
           with open('notify.json', 'w', encoding='utf-8') as f:
             json.dump(data, f, ensure_ascii=False)
